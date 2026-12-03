@@ -250,9 +250,10 @@ function startScanner(){
  ready.catch(()=>{});
  return ready}
 const WORKER='https://scan-impa.femotest1.workers.dev/';
-const STOP=new Set(['the','a','an','of','for','and','with','in','to','type','size','set','handle','shaped','shape']);const SYN={tee:'t',spanner:'wrench',torch:'flashlight',helmet:'hat',hardhat:'hat',paintbrush:'brush',mallet:'hammer',hawser:'rope',line:'rope',cordage:'rope',vest:'jacket',lifejacket:'jacket',tap:'faucet',yoke:'y'};
-const stem=w=>w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
-const toks=s=>(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).map(stem).filter(w=>w&&!STOP.has(w)).map(w=>SYN[w]||w);
+const STOP=new Set(['the','a','an','of','for','and','with','in','to','type','size','set','handle','shaped','shape','tool','tools','equipment','device','part','parts','accessory','accessories','hardware','fastener','fasteners','object','metal','tip','point','held','hand','manual','cleaner','cleaning','rigging','deck','clothing','thing','item','product','apparatus','aid','material','supplies']);
+const SYN={tee:'tee t',spanner:'spanner wrench',torch:'torch flashlight',helmet:'helmet hat',hardhat:'hard hat helmet',paintbrush:'paint brush',mallet:'mallet hammer',hawser:'hawser rope',line:'line rope',cordage:'cordage rope',vest:'vest jacket',lifejacket:'life jacket vest',tap:'tap faucet',yoke:'yoke y'};
+const stem=w=>{if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss'))w=w.slice(0,-1);if(w.length>5&&w.endsWith('ing'))w=w.slice(0,-3);return w};
+const toks=s=>(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).map(stem).filter(w=>w&&!STOP.has(w)).flatMap(w=>(SYN[w]||w).split(' '));
 let BT=null,IDF={},BP=null,PB=null;
 function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
 const EXO=/non[- ]?spark|beryllium|bronze|titanium|explosion|sparkproof|non[- ]?magnetic/i;
