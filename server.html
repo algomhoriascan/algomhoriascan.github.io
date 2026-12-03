@@ -187,6 +187,7 @@ function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';cl
 const SC={state:'idle',step:'',got:0,total:0,err:''};   // scanner status
 let totalNeeded=0,gotBytes=0;
 function scPct(){return totalNeeded?Math.min(99,Math.floor(gotBytes/totalNeeded*100)):0}
+function mbTxt(){return totalNeeded?' · '+(gotBytes/1e6).toFixed(1)+' / '+(totalNeeded/1e6).toFixed(1)+' MB':''}
 function paintStat(){const e=$('#stat');if(!e)return;
  if(SC.state==='ready'){e.className='stat ok';e.innerHTML=t('scReady');return}
  if(SC.state==='failed'){e.className='stat';e.innerHTML=t('scFail')+'<div class="dg">'+esc(SC.err)+' · '+esc(diag())+'</div><button id="bRetry">'+t('retry')+'</button>';$('#bRetry').onclick=startScanner;return}
@@ -344,7 +345,7 @@ async function process(canvas){
  return scanR(r)}
 async function scanR(r){
  r.wait=true;r.fail=false;r.quota=false;r.done=false;startScanner();render();
- try{await ready;const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const names=await askServer(r.cv);const desc=await pr;r.names=names;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
+ try{const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const pn=askServer(r.cv);await ready;const names=await pn;const desc=await pr;r.names=names;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
  r.done=true;render();
  if(r.cands&&r.cands.length)askMode(r.cv,{mode:'pick',list:r.cands.map(c=>c.name)}).then(j=>{if(j&&j.pick>=1){r.pick=j.pick-1;render()}}).catch(()=>{});
 }
@@ -391,7 +392,7 @@ function codeHTML(r){const it=r.item;return '<span class="code'+(it?'':' empty')
 function resHTML(r,i){
  let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you" src="'+r.url+'"><div class="codebox"><div class="codelbl">'+t('code')+'</div><div class="cb">'+codeHTML(r)+'</div></div></div>';
  if(r.fail){h+='<div class="wait">'+(r.quota?t('quota'):t('failSc'))+'<div class="dg">'+esc(r.err||SC.err)+'</div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
- if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
+ if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+mbTxt()+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
  if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
  if(!r.cands.length){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
  h+='<div class="sum">'+t('by')+'</div><div class="strip">';
