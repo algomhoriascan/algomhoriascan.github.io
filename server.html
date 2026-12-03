@@ -265,7 +265,7 @@ function matchNames(names){
  return [...sc.keys()].filter(i=>sc[i]>0&&BYB[i].length).sort((a,b)=>sc[b]-sc[a]).slice(0,6).map(i=>({id:i,s:sc[i],name:BASES[i]}))}
 function toJpeg(cv){return new Promise(res=>cv.toBlob(res,'image/jpeg',0.8))}
 async function askServer(cv){
- const c=shrink(cv,512);const blob=await toJpeg(c);
+ const k=Math.min(1,512/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);const blob=await toJpeg(c);
  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
  let r;try{r=await fetch(WORKER,{method:'POST',body:blob,signal:ac.signal})}catch(e){throw new Error(e&&e.name==='AbortError'?'the server did not answer in 25 s':'no connection to the scan server')}finally{clearTimeout(tm)}
  let j=null;try{j=await r.json()}catch(e){}
