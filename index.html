@@ -148,7 +148,7 @@ const T={en:{
  code:'IMPA code',pick:'Pick the exact item below',noPick:'Pick item',tapCopy:'Tap to copy',copied:'Copied',
  search:'Filter items (name or code)',results:'Results',newScan:'Home',copyAll:'Copy all codes',items:n=>n+' items',
  limit:'Maximum 10 photos per session',camDenied:'Camera not available. Using your phone camera app instead.',
- scanning:'Matching…',noItems:'No items',similar:'Similar',by:'Best matches for your photo',
+ scanning:'Matching…',noItems:'No items',nfTool:'This does not look like a ship-chandler item, so no code is shown. Try a photo of the tool itself.',similar:'Similar',by:'Best matches for your photo',
  scLoad:(p,a,b)=>'Scanner loading '+p+'% ('+a+' / '+b+' MB). You can browse meanwhile.',
  scReady:'Scanner ready',scFail:'Scanner could not load. Browsing still works.',scStall:'Connection stalled. Retrying…',retry:'Try again',
  scStep:{ort:'Loading engine',wasm:'Loading engine',model:'Loading model',data:'Loading catalog',init:'Starting scanner'},
@@ -164,7 +164,7 @@ const T={en:{
  code:'كود IMPA',pick:'اختار الصنف بالظبط من تحت',noPick:'اختار الصنف',tapCopy:'اضغط للنسخ',copied:'اتنسخ',
  search:'فلتر الأصناف (اسم أو كود)',results:'النتائج',quota:'خلصت المسحات المجانية النهاردة. تصفّح بالأقسام أو ابحث، والمسح هيرجع بكرة.',newScan:'الرئيسية',copyAll:'انسخ كل الأكواد',items:n=>n+' صنف',
  limit:'الحد الأقصى 10 صور في الجلسة',camDenied:'الكاميرا مش متاحة. هنستخدم كاميرا الموبايل.',
- scanning:'بنطابق…',noItems:'مفيش أصناف',similar:'مشابه',by:'أقرب نتائج لصورتك',
+ scanning:'بنطابق…',noItems:'مفيش أصناف',nfTool:'ده مش شكله صنف من أدوات أو مستلزمات السفن، فمش هنعرض كود. جرّب صورة للعدة نفسها.',similar:'مشابه',by:'أقرب نتائج لصورتك',
  scLoad:(p,a,b)=>'الماسح بيتحمل '+p+'٪ ('+a+' / '+b+' ميجا). تقدر تتصفح في الأثناء.',
  scReady:'الماسح جاهز',scFail:'الماسح مقدرش يتحمل. التصفح لسه شغال.',scStall:'النت واقف. بنعيد المحاولة…',retry:'حاول تاني',
  scStep:{ort:'تحميل المحرك',wasm:'تحميل المحرك',model:'تحميل الموديل',data:'تحميل الكتالوج',init:'تشغيل الماسح'},
@@ -346,8 +346,8 @@ async function process(canvas){
  const r={url,cv:canvas,cands:[],sel:0,item:null,q:'',wait:true};results.push(r);
  return scanR(r)}
 async function scanR(r){
- r.wait=true;r.fail=false;r.quota=false;r.done=false;startScanner();render();
- try{const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const pn=askServer(r.cv);await ready;const names=await pn;const desc=await pr;r.names=names;r.desc=desc;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
+ r.wait=true;r.fail=false;r.quota=false;r.done=false;r.notTool=false;startScanner();render();
+ try{const pr=askMode(r.cv,{mode:'describe',bust:r.nfRetried?1:0}).catch(e=>{if(e&&e.quota)throw e;return null});const pn=askServer(r.cv);await ready;const names=await pn;const desc=await pr;r.names=names;r.desc=desc;r.wait=false;r.cands=matchNames(names,desc);if(desc&&desc.cat===0){r.notTool=true;r.cands=[]}}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
  r.done=true;render();
  if(r.cands&&r.cands.length)askMode(r.cv,{mode:'pick',list:r.cands.map(c=>c.name)}).then(j=>{if(j&&j.pick>=1){r.pick=j.pick-1;render()}}).catch(()=>{});
 }
@@ -403,6 +403,7 @@ function resHTML(r,i){
  if(r.fail){h+='<div class="wait">'+(r.quota?t('quota'):t('failSc'))+'<div class="dg">'+esc(r.err||SC.err)+'</div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+mbTxt()+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
  if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
+ if(r.notTool){h+='<div class="wait">'+t('nfTool')+'<div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(!r.cands.length){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
  h+='<div class="sum">'+t('by')+'</div><div class="strip">';
  r.cands.forEach((x,k)=>{h+='<button class="sc'+(k===r.sel?' on':'')+'" data-sel="'+i+','+k+'"'+(k===r.pick?' style="outline:2px solid #b8ff2c;outline-offset:-2px"':'')+'><img data-th="'+thumbOf(x)+'" data-pg="'+thumbOf(x)+'"><span>'+(k===r.pick?'<b style="color:#b8ff2c;font-weight:400">'+esc(t('aipick'))+' · </b>':'')+esc(labelOf(x))+'</span></button>'});
@@ -461,7 +462,7 @@ function paintSec(){
  el.innerHTML=shown.map(rowHTML).join('')+(rows.length>300?'<div class="sum">'+t('showing',fmt(300),fmt(rows.length))+'</div>':'')||'<div class="sum">'+t('noItems')+'</div>'}
 function copy(s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()});toast(t('copied'))}
 $('#main').addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='browse')go('browse');else{results.filter(x=>x.fail||x.wait).forEach(x=>{x.fail=false});startScanner();results.filter(x=>x.cv&&!x.cands.length).forEach(x=>scanR(x));render()}return}
+ const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='browse')go('browse');else{results.filter(x=>x.fail||x.wait).forEach(x=>{x.fail=false});startScanner();results.filter(x=>x.cv&&!x.cands.length).forEach(x=>{x.nfRetried=true;scanR(x)});render()}return}
  const sc=e.target.closest('[data-sec]');if(sc){curSec=sc.dataset.sec;secQ='';view='sec';render();$('#main').scrollTop=0;return}
  const cp=e.target.closest('[data-copy]');if(cp&&cp.dataset.copy){copy(cp.dataset.copy);return}
  const zpg=e.target.closest('img[data-pg]');const zi=zpg?+zpg.dataset.pg:-1;const sel=e.target.closest('[data-sel]');if(sel){const [i,k]=sel.dataset.sel.split(',').map(Number);results[i].sel=k;results[i].item=null;const sc2=$('#main').scrollTop;render();$('#main').scrollTop=sc2;if(zi>=0)openLB(zi);return}
