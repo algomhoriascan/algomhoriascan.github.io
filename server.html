@@ -281,9 +281,9 @@ function matchNames(names,desc){
  for(const i of pool){const f=fam(i);if((cnt[f]||0)>=2)continue;cnt[f]=(cnt[f]||0)+1;out.push(i);seen.add(i);if(out.length>=8)break}
  if(!BP){BP={};PB={};for(let i=0;i<BASES.length;i++){if(!BYB[i].length)continue;const p=thumbOf({id:i});BP[i]=p;if(p>=0)(PB[p]=PB[p]||[]).push(i)}}
  let extra=0;for(const i of out.slice(0,3)){for(const j of (PB[BP[i]]||[])){if(extra>=8)break;if(!seen.has(j)){if(nar&&head(j)!==nar)continue;const f=fam(j);if((cnt[f]||0)>=2)continue;cnt[f]=(cnt[f]||0)+1;out.push(j);seen.add(j);extra++}}}
- return out.map(i=>({id:i,s:sc[i]||0,name:BASES[i]}))}
+ const arr=out.map(i=>({id:i,s:sc[i]||0,name:BASES[i]}));arr.nar=nar;return arr}
 function toJpeg(cv){return new Promise(res=>cv.toBlob(res,'image/jpeg',0.8))}
-async function prepImg(cv){const k=Math.min(1,512/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return toJpeg(c)}
+async function prepImg(cv){const k=Math.min(1,336/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return toJpeg(c)}
 async function askMode(cv,body){
  const blob=await prepImg(cv);body.image=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
@@ -347,7 +347,7 @@ async function process(canvas){
  return scanR(r)}
 async function scanR(r){
  r.wait=true;r.fail=false;r.quota=false;r.done=false;startScanner();render();
- try{const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const pn=askServer(r.cv);await ready;const names=await pn;const desc=await pr;r.names=names;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
+ try{const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const pn=askServer(r.cv);await ready;const names=await pn;const desc=await pr;r.names=names;r.desc=desc;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
  r.done=true;render();
  if(r.cands&&r.cands.length)askMode(r.cv,{mode:'pick',list:r.cands.map(c=>c.name)}).then(j=>{if(j&&j.pick>=1){r.pick=j.pick-1;render()}}).catch(()=>{});
 }
@@ -363,6 +363,9 @@ function updCam(){$('#cnt').textContent=mode==='multi'?t('count',shots.length):'
  $('#tray').style.display=mode==='multi'&&shots.length?'flex':'none';
  $('#tray').innerHTML=shots.map(s=>'<img src="'+s.url+'">').join('')}
 T.en.count=n=>n+' / '+MAXN;T.ar.count=n=>n+' / '+MAXN;T.en.aipick='AI pick';T.ar.aipick='اختيار AI';
+T.en.guess='Closest match - confirm the exact item below';T.ar.guess='أقرب نتيجة - أكّد الصنف بالظبط من تحت';
+T.en.guessW='Not sure - compare the items below';T.ar.guessW='مش متأكد - قارن الأصناف تحت';
+T.en.multi='Several items in the photo - one tool per photo gives a better result';T.ar.multi='في أكتر من عدّة في الصورة - صوّر عدّة واحدة بس عشان النتيجة تطلع أدق';
 async function openCam(){
  shots=[];updCam();startScanner();
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallbackCam();return}
@@ -390,9 +393,13 @@ document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{mode=b.datase
 $('#fileUp').onchange=e=>{const fs=[...e.target.files];e.target.value='';startScanner();handleFiles(fs)};
 
 /* ---------- render ---------- */
-function codeHTML(r){const it=r.item;return '<span class="code'+(it?'':' empty')+'" data-copy="'+(it?esc(it.c):'')+'">'+(it?esc(it.c):t('noPick'))+'</span>'+(it?'<div class="cdesc">'+esc(it.d)+'</div><div class="copied">'+t('tapCopy')+'</div>':'')}
+function codeHTML(r){let it=r.item,guess=false;
+ if(!it&&r.cands&&r.cands.length&&ALL){const its=itemsOf(r.cands[r.sel]);if(its.length){it={c:its[0][0],d:its[0][1]};guess=true}}
+ if(!it)return '<span class="code empty">'+t('noPick')+'</span>';
+ return '<span class="code" data-copy="'+esc(it.c)+'">'+esc(it.c)+'</span><div class="cdesc">'+esc(it.d)+'</div>'+(guess?'<div class="copied" style="color:'+(r.cands.nar?'#b8ff2c':'#ffd23c')+'">'+t(r.cands.nar?'guess':'guessW')+'</div>':'')+'<div class="copied">'+t('tapCopy')+'</div>'}
 function resHTML(r,i){
  let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you" src="'+r.url+'"><div class="codebox"><div class="codelbl">'+t('code')+'</div><div class="cb">'+codeHTML(r)+'</div></div></div>';
+ if(r.desc&&r.desc.n>1)h+='<div class="copied" style="color:#ffd23c;padding:6px 12px 0">'+t('multi')+'</div>';
  if(r.fail){h+='<div class="wait">'+(r.quota?t('quota'):t('failSc'))+'<div class="dg">'+esc(r.err||SC.err)+'</div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+mbTxt()+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
  if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
