@@ -256,7 +256,8 @@ const SYN={tee:'tee t',spanner:'spanner wrench',torch:'torch flashlight',helmet:
 const stem=w=>{if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss'))w=w.slice(0,-1);if(w.length>5&&w.endsWith('ing'))w=w.slice(0,-3);return w};
 const toks=s=>(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).map(stem).filter(w=>w&&!STOP.has(w)).flatMap(w=>(SYN[w]||w).split(' '));
 let BT=null,IDF={},BP=null,PB=null;
-function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
+let RBT=null;
+function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));RBT=BASES.map(n=>new Set(n.toLowerCase().match(/[a-z0-9]+/g)||[]));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
 const EXO=/non[- ]?spark|beryllium|bronze|titanium|explosion|sparkproof|non[- ]?magnetic/i;
 function matchNames(names,desc){
  const nmw=[];names.slice(0,6).forEach((nm,ni)=>nmw.push([nm,[1,.7,.55,.45,.35,.3][ni]]));
@@ -264,9 +265,10 @@ function matchNames(names,desc){
  const qExo=nmw.some(p=>EXO.test(p[0]));
  const sc=new Float32Array(BASES.length);
  nmw.forEach(([nm,wgt])=>{const q=toks(nm);if(!q.length)return;const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
+  const rawfull=String(nm).toLowerCase().trim();const rawq=(rawfull.match(/[a-z0-9]+/g)||[]).filter(w=>!STOP.has(w));
   for(let i=0;i<BASES.length;i++){const bt=BT[i];if(!bt.size)continue;let hit=0;qs.forEach(w=>{if(bt.has(w))hit+=IDF[w]||0});if(!hit)continue;
    let s=(hit/qm)*(0.6+0.4*Math.min(1,qs.size/bt.size));
-   if(hit>=qm*0.999&&BASES[i].toLowerCase().indexOf(full)>=0)s+=0.4;
+   if(hit>=qm*0.999&&rawq.length){let allw=true;for(const w of rawq){if(!RBT[i].has(w)){allw=false;break}}if(allw){s+=0.4;if(BASES[i].toLowerCase()===rawfull)s+=0.6}}
    s*=wgt;sc[i]=Math.max(sc[i],s)+0.5*Math.min(sc[i],s)}});
  if(!qExo)for(let i=0;i<BASES.length;i++)if(sc[i]>0&&EXO.test(BASES[i]))sc[i]*=0.55;
  const top=[...sc.keys()].filter(i=>sc[i]>0&&BYB[i].length).sort((a,b)=>sc[b]-sc[a]).slice(0,200);
