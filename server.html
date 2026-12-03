@@ -250,18 +250,23 @@ function startScanner(){
  ready.catch(()=>{});
  return ready}
 const WORKER='https://scan-impa.femotest1.workers.dev/';
-const STOP=new Set(['the','a','an','of','for','and','with','in','to','type','size','set','handle','shaped','shape']);const SYN={tee:'t',spanner:'wrench',torch:'flashlight',helmet:'hat',hardhat:'hat',paintbrush:'brush',mallet:'hammer',hawser:'rope',line:'rope',cordage:'rope',vest:'jacket',lifejacket:'jacket',tap:'faucet'};
+const STOP=new Set(['the','a','an','of','for','and','with','in','to','type','size','set','handle','shaped','shape']);const SYN={tee:'t',spanner:'wrench',torch:'flashlight',helmet:'hat',hardhat:'hat',paintbrush:'brush',mallet:'hammer',hawser:'rope',line:'rope',cordage:'rope',vest:'jacket',lifejacket:'jacket',tap:'faucet',yoke:'y'};
 const stem=w=>w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
 const toks=s=>(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).map(stem).filter(w=>w&&!STOP.has(w)).map(w=>SYN[w]||w);
 let BT=null,IDF={},BP=null,PB=null;
 function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
-function matchNames(names){
+const EXO=/non[- ]?spark|beryllium|bronze|titanium|explosion|sparkproof|non[- ]?magnetic/i;
+function matchNames(names,desc){
+ const nmw=[];names.slice(0,6).forEach((nm,ni)=>nmw.push([nm,[1,.7,.55,.45,.35,.3][ni]]));
+ if(desc){(desc.names||[]).slice(0,4).forEach(nm=>nmw.push([nm,0.35]));if(desc.use)nmw.push([desc.use,0.3]);if(desc.shape)nmw.push([desc.shape,0.3])}
+ const qExo=nmw.some(p=>EXO.test(p[0]));
  const sc=new Float32Array(BASES.length);
- names.slice(0,6).forEach((nm,ni)=>{const q=toks(nm);if(!q.length)return;const wgt=[1,.7,.55,.45,.35,.3][ni];const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
+ nmw.forEach(([nm,wgt])=>{const q=toks(nm);if(!q.length)return;const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
   for(let i=0;i<BASES.length;i++){const bt=BT[i];if(!bt.size)continue;let hit=0;qs.forEach(w=>{if(bt.has(w))hit+=IDF[w]||0});if(!hit)continue;
    let s=(hit/qm)*(0.6+0.4*Math.min(1,qs.size/bt.size));
    if(hit>=qm*0.999&&BASES[i].toLowerCase().indexOf(full)>=0)s+=0.4;
    s*=wgt;sc[i]=Math.max(sc[i],s)+0.5*Math.min(sc[i],s)}});
+ if(!qExo)for(let i=0;i<BASES.length;i++)if(sc[i]>0&&EXO.test(BASES[i]))sc[i]*=0.55;
  const top=[...sc.keys()].filter(i=>sc[i]>0&&BYB[i].length).sort((a,b)=>sc[b]-sc[a]).slice(0,200);
  const fam=i=>{const t=BASES[i].toLowerCase().match(/[a-z0-9]+/g)||[];const k=[];for(const w of t){if(!STOP.has(w))k.push(w);if(k.length===2)break}return k.join(' ')};
  const cnt={};const out=[];const seen=new Set();
@@ -270,8 +275,17 @@ function matchNames(names){
  let extra=0;for(const i of out.slice(0,3)){for(const j of (PB[BP[i]]||[])){if(extra>=8)break;if(!seen.has(j)){const f=fam(j);if((cnt[f]||0)>=2)continue;cnt[f]=(cnt[f]||0)+1;out.push(j);seen.add(j);extra++}}}
  return out.map(i=>({id:i,s:sc[i]||0,name:BASES[i]}))}
 function toJpeg(cv){return new Promise(res=>cv.toBlob(res,'image/jpeg',0.8))}
+async function prepImg(cv){const k=Math.min(1,512/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return toJpeg(c)}
+async function askMode(cv,body){
+ const blob=await prepImg(cv);body.image=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+ const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
+ let r;try{r=await fetch(WORKER,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}catch(e){throw new Error('net')}finally{clearTimeout(tm)}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(r.status===429||(j&&j.error==='quota')){const e=new Error('quota');e.quota=true;throw e}
+ if(!r.ok||!j)throw new Error('scan server error '+r.status);
+ return j}
 async function askServer(cv){
- const k=Math.min(1,512/Math.max(cv.width,cv.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);const blob=await toJpeg(c);
+ const blob=await prepImg(cv);
  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
  let r;try{r=await fetch(WORKER,{method:'POST',body:blob,signal:ac.signal})}catch(e){throw new Error(e&&e.name==='AbortError'?'the server did not answer in 25 s':'no connection to the scan server')}finally{clearTimeout(tm)}
  let j=null;try{j=await r.json()}catch(e){}
@@ -280,7 +294,7 @@ async function askServer(cv){
  return j.names}
 function buildAll(){if(ALL)return;ALL=[];for(let i=0;i<5;i++)for(const x of SH[i])ALL.push(x);BYB=BASES.map(()=>[]);ALL.forEach((x,k)=>{if(x[4]>=0)BYB[x[4]].push(k)})}
 
-const itemsOf=c=>BYB[c.id].map(k=>ALL[k]);
+const itemsOf=c=>BYB[c.id].map(k=>ALL[k]).sort((a,b)=>EXO.test(a[1])-EXO.test(b[1]));
 function thumbOf(c){const cnt={};for(const k of BYB[c.id]){const p=ALL[k][3];if(p>=0)cnt[p]=(cnt[p]||0)+1}const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];return e?+e[0]:-1}
 async function hydrate(){for(const im of document.querySelectorAll('img[data-th]')){const idx=+im.dataset.th;im.removeAttribute('data-th');if(idx<0||!TH){im.style.visibility='hidden';continue}
  if(!THC[idx]){const [c,o,l]=TH.ix[idx];const nm='t'+String(c).padStart(2,'0')+'.bin';
@@ -325,8 +339,9 @@ async function process(canvas){
  return scanR(r)}
 async function scanR(r){
  r.wait=true;r.fail=false;r.quota=false;r.done=false;startScanner();render();
- try{await ready;const names=await askServer(r.cv);r.names=names;r.wait=false;r.cands=matchNames(names)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
+ try{await ready;const pr=askMode(r.cv,{mode:'describe'}).catch(e=>{if(e&&e.quota)throw e;return null});const names=await askServer(r.cv);const desc=await pr;r.names=names;r.wait=false;r.cands=matchNames(names,desc)}catch(e){console.error(e);r.fail=true;r.wait=false;r.quota=!!e.quota;r.err=e.quota?'':(String(e&&e.message||e))}
  r.done=true;render();
+ if(r.cands&&r.cands.length)askMode(r.cv,{mode:'pick',list:r.cands.map(c=>c.name)}).then(j=>{if(j&&j.pick>=1){r.pick=j.pick-1;render()}}).catch(()=>{});
 }
 function updWait(){if(view==='results')render();paintStat()}
 async function handleFiles(files){
@@ -339,7 +354,7 @@ function updCam(){$('#cnt').textContent=mode==='multi'?t('count',shots.length):'
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
  $('#tray').style.display=mode==='multi'&&shots.length?'flex':'none';
  $('#tray').innerHTML=shots.map(s=>'<img src="'+s.url+'">').join('')}
-T.en.count=n=>n+' / '+MAXN;T.ar.count=n=>n+' / '+MAXN;
+T.en.count=n=>n+' / '+MAXN;T.ar.count=n=>n+' / '+MAXN;T.en.aipick='AI pick';T.ar.aipick='اختيار AI';
 async function openCam(){
  shots=[];updCam();startScanner();
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallbackCam();return}
@@ -375,7 +390,7 @@ function resHTML(r,i){
  if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
  if(!r.cands.length){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
  h+='<div class="sum">'+t('by')+'</div><div class="strip">';
- r.cands.forEach((x,k)=>{h+='<button class="sc'+(k===r.sel?' on':'')+'" data-sel="'+i+','+k+'"><img data-th="'+thumbOf(x)+'" data-pg="'+thumbOf(x)+'"><span>'+esc(labelOf(x))+'</span></button>'});
+ r.cands.forEach((x,k)=>{h+='<button class="sc'+(k===r.sel?' on':'')+'" data-sel="'+i+','+k+'"'+(k===r.pick?' style="outline:2px solid #b8ff2c;outline-offset:-2px"':'')+'><img data-th="'+thumbOf(x)+'" data-pg="'+thumbOf(x)+'"><span>'+(k===r.pick?'<b style="color:#b8ff2c;font-weight:400">'+esc(t('aipick'))+' · </b>':'')+esc(labelOf(x))+'</span></button>'});
  h+='</div><input class="srch" data-q="'+i+'" placeholder="'+esc(t('search'))+'" value="'+esc(r.q)+'"><div class="vars" data-v="'+i+'">'+varsHTML(r)+'</div></div>';
  return h}
 function varsHTML(r){const c=r.cands[r.sel];if(!c)return '';const q=r.q.trim().toLowerCase();let its=itemsOf(c);if(q)its=its.filter(x=>x[0].includes(q)||x[1].toLowerCase().includes(q));
