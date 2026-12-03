@@ -34,6 +34,7 @@ main{flex:1;overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch
 .big .t{font-size:19px;font-weight:600}.big .s{font-size:13px;color:var(--g4);margin-top:3px}
 .inst{margin-top:6px;width:100%;border:1px dashed var(--g3);border-radius:16px;padding:14px;color:var(--g5);font-size:14px;display:none}
 .mem{margin-top:22px;font-size:12px;color:var(--g4);text-align:center}
+.yousm{width:44px!important;height:44px!important;border-radius:10px}
 .lead{display:flex;gap:14px;align-items:flex-start;padding:6px 2px 2px}
 .leadimg,.vtimg,.altimg{width:120px;height:120px;object-fit:contain;border-radius:14px;background:var(--g2);border:1px solid var(--g3);flex:none}
 .leadtxt{flex:1;min-width:0}
@@ -427,7 +428,7 @@ function othersHTML(r,i){
  if(secs&&secs.length){h+='<div class="sum">'+t('narrow')+'</div><div class="secchips">';secs.filter(x=>x.n>0).forEach(x=>{h+='<button class="secchip'+(r.secF===x.s?' on':'')+'" data-nsec="'+i+','+x.s+'">'+x.s+' · '+esc((x.ex||[]).slice(0,2).join(', '))+'</button>'});h+='</div>'}
  return h}
 function resHTML(r,i){
- let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you" src="'+r.url+'"><div class="codebox"><div class="codelbl">'+t('code')+'</div><div class="cb">'+codeHTML(r)+'</div></div></div>';
+ let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you yousm" src="'+r.url+'"></div>';
  if(r.desc&&r.desc.n>1)h+='<div class="copied" style="color:#ffd23c;padding:6px 12px 0">'+t('multi')+'</div>';
  if(r.fail){h+='<div class="wait">'+(r.quota?t('quota'):t('failSc'))+'<div class="dg">'+esc(r.err||SC.err)+'</div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+mbTxt()+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
