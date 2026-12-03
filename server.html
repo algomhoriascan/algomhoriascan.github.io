@@ -257,7 +257,7 @@ let BT=null,IDF={};
 function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
 function matchNames(names){
  const sc=new Float32Array(BASES.length);
- names.slice(0,4).forEach((nm,ni)=>{const q=toks(nm);if(!q.length)return;const wgt=[1,.7,.5,.4][ni];const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
+ names.slice(0,6).forEach((nm,ni)=>{const q=toks(nm);if(!q.length)return;const wgt=[1,.7,.55,.45,.35,.3][ni];const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
   for(let i=0;i<BASES.length;i++){const bt=BT[i];if(!bt.size)continue;let hit=0;qs.forEach(w=>{if(bt.has(w))hit+=IDF[w]||0});if(!hit)continue;
    let s=(hit/qm)*(0.6+0.4*Math.min(1,qs.size/bt.size));
    if(hit>=qm*0.999&&BASES[i].toLowerCase().indexOf(full)>=0)s+=0.4;
