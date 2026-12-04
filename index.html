@@ -177,7 +177,7 @@ const T={en:{
  scReady:'Scanner ready',scFail:'Scanner could not load. Browsing still works.',scStall:'Connection stalled. Retrying…',retry:'Try again',
  scStep:{ort:'Loading engine',wasm:'Loading engine',model:'Loading model',data:'Loading catalog',init:'Starting scanner'},
  quota:"Today's free scans are used up. Browse by section or search instead, and scanning comes back tomorrow.",waitSc:p=>'Waiting for the scanner ('+p+'%)…',failSc:'The scan did not work. Check the connection and try again, or browse by section or search.',
- secT:'Sections',secS:'Pick a section, then tap a code to copy it.',searchAll:'Search all items (name or code)',sec:'Section',
+ secT:'Sections',secS:'Pick a section, then tap an item to see its photo, code and sizes.',searchAll:'Search all items (name or code)',sec:'Section',
  loadingCat:'Loading catalog…',minChars:'Type at least 2 characters to search all sections',showing:(a,b)=>'Showing '+a+' of '+b,other:'Other'
 },ar:{
  title:'صوّر.',title2:'واحصل على كود IMPA.',sub:'صوّر أي صنف من مخزن السفينة، أو تصفح الكتالوج بالأقسام.',
@@ -193,7 +193,7 @@ const T={en:{
  scReady:'الماسح جاهز',scFail:'الماسح مقدرش يتحمل. التصفح لسه شغال.',scStall:'النت واقف. بنعيد المحاولة…',retry:'حاول تاني',
  scStep:{ort:'تحميل المحرك',wasm:'تحميل المحرك',model:'تحميل الموديل',data:'تحميل الكتالوج',init:'تشغيل الماسح'},
  waitSc:p=>'مستنيين الماسح ('+p+'٪)…',failSc:'الماسح مش متاح. تصفح بالأقسام أو دوّر بالاسم.',
- secT:'الأقسام',secS:'اختار قسم وبعدين اضغط على الكود لنسخه.',searchAll:'دوّر في كل الأصناف (اسم أو كود)',sec:'قسم',
+ secT:'الأقسام',secS:'اختار قسم وبعدين اضغط على الصنف تشوف صورته وكوده ومقاساته.',searchAll:'دوّر في كل الأصناف (اسم أو كود)',sec:'قسم',
  loadingCat:'بنحمل الكتالوج…',minChars:'اكتب حرفين على الأقل للبحث في كل الأقسام',showing:(a,b)=>'معروض '+a+' من '+b,other:'أخرى'
 }};
 let L=localStorage.getItem('lang')||((navigator.language||'').startsWith('ar')?'ar':'en');
