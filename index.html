@@ -34,6 +34,27 @@ main{flex:1;overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch
 .big .t{font-size:19px;font-weight:600}.big .s{font-size:13px;color:var(--g4);margin-top:3px}
 .inst{margin-top:6px;width:100%;border:1px dashed var(--g3);border-radius:16px;padding:14px;color:var(--g5);font-size:14px;display:none}
 .mem{margin-top:22px;font-size:12px;color:var(--g4);text-align:center}
+.yousm{width:44px!important;height:44px!important;border-radius:10px}
+.lead{display:flex;gap:14px;align-items:flex-start;padding:6px 2px 2px}
+.leadimg,.vtimg,.altimg{width:120px;height:120px;object-fit:contain;border-radius:14px;background:var(--g2);border:1px solid var(--g3);flex:none}
+.leadtxt{flex:1;min-width:0}
+.ldesc{font-size:16px;color:var(--fg);line-height:1.35}
+.lcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:2px;color:var(--acc);line-height:1.15;direction:ltr;text-align:start}
+.lunit{font-size:13px;color:var(--g4)}
+.noph{width:120px;height:120px;border-radius:14px;background:var(--g2);border:1px dashed var(--g3);color:var(--g4);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;flex:none}
+.vt .noph,.alt .noph{width:72px;height:72px;font-size:10px}
+.vth{display:flex;gap:10px;overflow-x:auto;padding:8px 0 4px}
+.vt{flex:none;width:76px;text-align:center;font-size:10px;color:var(--g4);line-height:1.2}
+.vt img,.vt .noph{width:72px;height:72px;display:block;margin-bottom:3px}
+.vt.on img,.vt.on .noph{border:2px solid var(--acc)}
+.vt span{display:block;height:36px;overflow:hidden}
+.notthis{width:100%;margin-top:12px;border:1px solid var(--g3);border-radius:14px;padding:13px;color:var(--g5);font-size:15px;text-align:center}
+.alt{display:flex;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--g2)}
+.alt img,.alt .noph{width:56px;height:56px;border-radius:10px}
+.altt{flex:1;min-width:0;font-size:14px;color:var(--fg);line-height:1.3}
+.secchips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
+.secchip{border:1px solid var(--g3);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--g5)}
+.secchip.on{border-color:var(--acc);color:var(--acc)}
 /* camera */
 .cam{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
 .cam.on{display:flex}
@@ -148,7 +169,7 @@ const T={en:{
  code:'IMPA code',pick:'Pick the exact item below',noPick:'Pick item',tapCopy:'Tap to copy',copied:'Copied',
  search:'Filter items (name or code)',results:'Results',newScan:'Home',copyAll:'Copy all codes',items:n=>n+' items',
  limit:'Maximum 10 photos per session',camDenied:'Camera not available. Using your phone camera app instead.',
- scanning:'Matching…',noItems:'No items',nfTool:'This does not look like a ship-chandler item, so no code is shown. Try a photo of the tool itself.',similar:'Similar',by:'Best matches for your photo',
+ scanning:'Matching…',noItems:'No items',notThis:'Not this? See others',sizes:'Sizes',pickSize:'Tap your size to see its code',narrow:'Narrow by section',noPhoto:'No photo yet',others:'Other matches',back2:'Back',nfTool:'This does not look like a ship-chandler item, so no code is shown. Try a photo of the tool itself.',similar:'Similar',by:'Best matches for your photo',
  scLoad:(p,a,b)=>'Scanner loading '+p+'% ('+a+' / '+b+' MB). You can browse meanwhile.',
  scReady:'Scanner ready',scFail:'Scanner could not load. Browsing still works.',scStall:'Connection stalled. Retrying…',retry:'Try again',
  scStep:{ort:'Loading engine',wasm:'Loading engine',model:'Loading model',data:'Loading catalog',init:'Starting scanner'},
@@ -164,7 +185,7 @@ const T={en:{
  code:'كود IMPA',pick:'اختار الصنف بالظبط من تحت',noPick:'اختار الصنف',tapCopy:'اضغط للنسخ',copied:'اتنسخ',
  search:'فلتر الأصناف (اسم أو كود)',results:'النتائج',quota:'خلصت المسحات المجانية النهاردة. تصفّح بالأقسام أو ابحث، والمسح هيرجع بكرة.',newScan:'الرئيسية',copyAll:'انسخ كل الأكواد',items:n=>n+' صنف',
  limit:'الحد الأقصى 10 صور في الجلسة',camDenied:'الكاميرا مش متاحة. هنستخدم كاميرا الموبايل.',
- scanning:'بنطابق…',noItems:'مفيش أصناف',nfTool:'ده مش شكله صنف من أدوات أو مستلزمات السفن، فمش هنعرض كود. جرّب صورة للعدة نفسها.',similar:'مشابه',by:'أقرب نتائج لصورتك',
+ scanning:'بنطابق…',noItems:'مفيش أصناف',notThis:'مش ده؟ شوف غيره',sizes:'المقاسات',pickSize:'دوس على المقاس عشان يظهر كوده',narrow:'ضيّق بالقسم',noPhoto:'لسه مفيش صورة',others:'نتايج تانية',back2:'رجوع',nfTool:'ده مش شكله صنف من أدوات أو مستلزمات السفن، فمش هنعرض كود. جرّب صورة للعدة نفسها.',similar:'مشابه',by:'أقرب نتائج لصورتك',
  scLoad:(p,a,b)=>'الماسح بيتحمل '+p+'٪ ('+a+' / '+b+' ميجا). تقدر تتصفح في الأثناء.',
  scReady:'الماسح جاهز',scFail:'الماسح مقدرش يتحمل. التصفح لسه شغال.',scStall:'النت واقف. بنعيد المحاولة…',retry:'حاول تاني',
  scStep:{ort:'تحميل المحرك',wasm:'تحميل المحرك',model:'تحميل الموديل',data:'تحميل الكتالوج',init:'تشغيل الماسح'},
@@ -210,6 +231,7 @@ async function getBytes(url,expected,onBytes,tries=4){
  }
  throw lastErr||new Error('fetch failed');
 }
+function loadSecs(){sections().then(()=>{if(view==='results')render()}).catch(()=>{})}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;const to=setTimeout(()=>{s.remove();rej(new Error('script timeout'))},20000);s.onload=()=>{clearTimeout(to);res()};s.onerror=()=>{clearTimeout(to);rej(new Error('script error'))};document.head.appendChild(s)})}
 const bump=n=>{gotBytes=Math.max(0,gotBytes+n);paintStat()};
 
@@ -259,14 +281,16 @@ let BT=null,IDF={},BP=null,PB=null;
 let RBT=null;
 function buildIdx(){BT=BASES.map(n=>new Set(toks(n)));RBT=BASES.map(n=>new Set(n.toLowerCase().match(/[a-z0-9]+/g)||[]));const df={};BT.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));const N=BASES.length;for(const w in df)IDF[w]=Math.log(1+N/df[w])}
 const EXO=/non[- ]?spark|beryllium|bronze|titanium|explosion|sparkproof|non[- ]?magnetic/i;
-function matchNames(names,desc){
+let BSEC=null;
+function matchNames(names,desc,secF){
+ if(secF&&!BSEC){BSEC=BASES.map((b,i)=>{const l=BYB[i];return l&&l.length?String(ALL[l[0]][0]).slice(0,2):''})}
  const nmw=[];names.slice(0,6).forEach((nm,ni)=>nmw.push([nm,[1,.7,.55,.45,.35,.3][ni]]));
  if(desc){(desc.names||[]).slice(0,4).forEach(nm=>nmw.push([nm,0.35]));if(desc.use)nmw.push([desc.use,0.3]);if(desc.shape)nmw.push([desc.shape,0.3])}
  const qExo=nmw.some(p=>EXO.test(p[0]));
  const sc=new Float32Array(BASES.length);
  nmw.forEach(([nm,wgt])=>{const q=toks(nm);if(!q.length)return;const full=q.join(' ');const qs=new Set(q);let qm=0;q.forEach(w=>qm+=(IDF[w]||Math.log(1+BASES.length)));
   const rawfull=String(nm).toLowerCase().trim();const rawq=(rawfull.match(/[a-z0-9]+/g)||[]).filter(w=>!STOP.has(w));
-  for(let i=0;i<BASES.length;i++){const bt=BT[i];if(!bt.size)continue;let hit=0;qs.forEach(w=>{if(bt.has(w))hit+=IDF[w]||0});if(!hit)continue;
+  for(let i=0;i<BASES.length;i++){const bt=BT[i];if(!bt.size)continue;if(secF&&BSEC[i]!==secF)continue;let hit=0;qs.forEach(w=>{if(bt.has(w))hit+=IDF[w]||0});if(!hit)continue;
    let s=(hit/qm)*(0.6+0.4*Math.min(1,qs.size/bt.size));
    if(hit>=qm*0.999&&rawq.length){let allw=true;for(const w of rawq){if(!RBT[i].has(w)){allw=false;break}}if(allw){s+=0.4;if(BASES[i].toLowerCase()===rawfull)s+=0.6}}
    s*=wgt;sc[i]=Math.max(sc[i],s)+0.5*Math.min(sc[i],s)}});
@@ -397,17 +421,29 @@ function codeHTML(r){let it=r.item,guess=false;
  if(!it&&r.cands&&r.cands.length&&ALL){const its=itemsOf(r.cands[r.sel]);if(its.length){it={c:its[0][0],d:its[0][1]};guess=true}}
  if(!it)return '<span class="code empty">'+t('noPick')+'</span>';
  return '<span class="code" data-copy="'+esc(it.c)+'">'+esc(it.c)+'</span><div class="cdesc">'+esc(it.d)+'</div>'+(guess?'<div class="copied" style="color:'+(r.cands.nar?'#b8ff2c':'#ffd23c')+'">'+t(r.cands.nar?'guess':'guessW')+'</div>':'')+'<div class="copied">'+t('tapCopy')+'</div>'}
+function prodImg(code,cls){return '<img class="'+cls+'" loading="lazy" src="'+PAGES+'img/'+code+'.webp" onerror="this.style.display='+"'none'"+';this.nextElementSibling.style.display='+"'flex'"+'"><span class="noph" style="display:none">'+t('noPhoto')+'</span>'}
+function othersHTML(r,i){
+ let h='<div class="sum" style="margin-top:10px">'+t('others')+'</div>';
+ r.cands.slice(0,3).forEach((c,k)=>{const its=itemsOf(c);const cc=its.length?its[0][0]:'';h+='<button class="alt" data-alt="'+i+','+k+'">'+(cc?prodImg(cc,'altimg'):'')+'<span class="altt">'+esc(c.name)+'</span></button>'});
+ if(secs&&secs.length){h+='<div class="sum">'+t('narrow')+'</div><div class="secchips">';secs.filter(x=>x.n>0).forEach(x=>{h+='<button class="secchip'+(r.secF===x.s?' on':'')+'" data-nsec="'+i+','+x.s+'">'+x.s+' · '+esc((x.ex||[]).slice(0,2).join(', '))+'</button>'});h+='</div>'}
+ return h}
 function resHTML(r,i){
- let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you" src="'+r.url+'"><div class="codebox"><div class="codelbl">'+t('code')+'</div><div class="cb">'+codeHTML(r)+'</div></div></div>';
+ let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you yousm" src="'+r.url+'"></div>';
  if(r.desc&&r.desc.n>1)h+='<div class="copied" style="color:#ffd23c;padding:6px 12px 0">'+t('multi')+'</div>';
  if(r.fail){h+='<div class="wait">'+(r.quota?t('quota'):t('failSc'))+'<div class="dg">'+esc(r.err||SC.err)+'</div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(r.wait){h+='<div class="wait">'+t('waitSc',fmt(scPct()))+'<div class="dg">'+esc((t('scStep')[SC.step]||'')+' '+(SC.cur||''))+mbTxt()+'</div><button data-go="browse">'+t('browse')+'</button></div></div>';return h}
  if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
  if(r.notTool){h+='<div class="wait">'+t('nfTool')+'<div><button data-go="browse">'+t('browse')+'</button> <button data-go="retry">'+t('retry')+'</button></div></div>';return h}
  if(!r.cands.length){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
- h+='<div class="sum">'+t('by')+'</div><div class="strip">';
- r.cands.forEach((x,k)=>{h+='<button class="sc'+(k===r.sel?' on':'')+'" data-sel="'+i+','+k+'"'+(k===r.pick?' style="outline:2px solid #b8ff2c;outline-offset:-2px"':'')+'><img data-th="'+thumbOf(x)+'" data-pg="'+thumbOf(x)+'"><span>'+(k===r.pick?'<b style="color:#b8ff2c;font-weight:400">'+esc(t('aipick'))+' · </b>':'')+esc(labelOf(x))+'</span></button>'});
- h+='</div><input class="srch" data-q="'+i+'" placeholder="'+esc(t('search'))+'" value="'+esc(r.q)+'"><div class="vars" data-v="'+i+'">'+varsHTML(r)+'</div></div>';
+ const ci=(r.pick!=null&&r.cands[r.pick])?r.pick:(r.sel||0);const c=r.cands[ci]||r.cands[0];
+ const its=itemsOf(c);
+ const it=r.item?[r.item.c,r.item.d]:(its.length?its[0]:null);
+ if(!it){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
+ h+='<div class="lead">'+prodImg(it[0],'leadimg')+'<div class="leadtxt"><div class="ldesc">'+esc(it[1])+'</div><div class="lcode" data-copy="'+esc(it[0])+'">'+esc(it[0])+'</div>'+(its.length&&its[0][2]?'<div class="lunit">'+esc(r.item?(itemsOf(c).find(x=>x[0]===it[0])||[])[2]||'':its[0][2])+'</div>':'')+'</div></div>';
+ if(its.length>1){h+='<div class="sum">'+t('sizes')+' · '+t('pickSize')+'</div><div class="vth">';its.slice(0,24).forEach(x=>{h+='<button class="vt'+(it[0]===x[0]?' on':'')+'" data-var="'+i+','+x[0]+'">'+prodImg(x[0],'vtimg')+'<span>'+esc(x[1])+'</span></button>'});h+='</div>'}
+ h+='<button class="notthis" data-others="'+i+'">'+t('notThis')+'</button>';
+ if(r.showOthers)h+=othersHTML(r,i);
+ h+='</div>';
  return h}
 function varsHTML(r){const c=r.cands[r.sel];if(!c)return '';const q=r.q.trim().toLowerCase();let its=itemsOf(c);if(q)its=its.filter(x=>x[0].includes(q)||x[1].toLowerCase().includes(q));
  return its.slice(0,300).map(x=>'<button class="v'+(r.item&&r.item.c===x[0]?' on':'')+'" data-pick="'+x[0]+'"><span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>').join('')||'<div class="sum">'+t('noItems')+'</div>'}
@@ -464,6 +500,10 @@ function copy(s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.r
 $('#main').addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='browse')go('browse');else{results.filter(x=>x.fail||x.wait).forEach(x=>{x.fail=false});startScanner();results.filter(x=>x.cv&&!x.cands.length).forEach(x=>{x.nfRetried=true;scanR(x)});render()}return}
  const sc=e.target.closest('[data-sec]');if(sc){curSec=sc.dataset.sec;secQ='';view='sec';render();$('#main').scrollTop=0;return}
+ const vr=e.target.closest('[data-var]');if(vr){const [ri,code]=vr.dataset.var.split(',');const r=results[ri];const its2=itemsOf(r.cands[(r.pick!=null&&r.cands[r.pick])?r.pick:(r.sel||0)]||r.cands[0]);const f=its2.find(x=>x[0]===code);if(f){r.item={c:f[0],d:f[1]};render()}return}
+ const ob=e.target.closest('[data-others]');if(ob){const r=results[+ob.dataset.others];r.showOthers=!r.showOthers;if(r.showOthers&&!secs)loadSecs();render();return}
+ const al=e.target.closest('[data-alt]');if(al){const [ri,k]=al.dataset.alt.split(',').map(Number);const r=results[ri];r.sel=k;r.pick=null;r.item=null;r.showOthers=false;render();$('#main').scrollTop=0;return}
+ const ns=e.target.closest('[data-nsec]');if(ns){const [ri,sc2]=ns.dataset.nsec.split(',');const r=results[ri];r.secF=(r.secF===sc2?null:sc2);r.cands=matchNames(r.names,r.desc,r.secF||null);r.sel=0;r.pick=null;r.item=null;render();return}
  const cp=e.target.closest('[data-copy]');if(cp&&cp.dataset.copy){copy(cp.dataset.copy);return}
  const zpg=e.target.closest('img[data-pg]');const zi=zpg?+zpg.dataset.pg:-1;const sel=e.target.closest('[data-sel]');if(sel){const [i,k]=sel.dataset.sel.split(',').map(Number);results[i].sel=k;results[i].item=null;const sc2=$('#main').scrollTop;render();$('#main').scrollTop=sc2;if(zi>=0)openLB(zi);return}
  const pk=e.target.closest('[data-pick]');if(pk){const card=pk.closest('[data-r]');const i=+card.dataset.r;const r=results[i];const c=r.cands[r.sel];const it=itemsOf(c).find(x=>x[0]===pk.dataset.pick);r.item={c:it[0],d:it[1]};
