@@ -462,7 +462,7 @@ function itemHTML(x){const vs=variantsOf(x[0]);
  h+='<button class="copyall" data-copy="'+esc(x[0])+'">'+t('copyCode')+' '+esc(x[0])+'</button>';
  if(vs.length>1){h+='<div class="sum">'+t('sizes')+' · '+t('pickSize')+'</div><div class="vth">';vs.slice(0,24).forEach(v=>{h+='<button class="vt'+(String(v[0])===String(x[0])?' on':'')+'" data-item="'+esc(v[0])+'">'+prodImg(v[0],'vtimg')+'<span title="'+esc(v[1])+'">'+esc(shortLab(vs.map(y=>y[1]),v[1]))+'</span></button>'});h+='</div>'}
  return h+'</div>'}
-function rowThumb(code){const src=IMG&&IMG[code]?IMGP+IMG[code]:PAGES+'img/'+code+'.webp';return '<span class="rbox"><img loading="lazy" src="'+src+'" onerror="this.parentNode.classList.add(\'none\');this.remove()"></span>'}
+function rowThumb(code){const p=IMG&&IMG[code];if(!p)return '';return '<span class="rbox"><img loading="lazy" src="'+IMGP+p+'" onerror="this.parentNode.remove()"></span>'}
 function rowHTML(x){return '<button class="v" data-item="'+x[0]+'">'+rowThumb(x[0])+'<span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>'}
 function render(){
  const m=$('#main');
