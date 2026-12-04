@@ -98,7 +98,7 @@ main{flex:1;overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch
 .sc.on{color:var(--fg)}
 .srch{width:100%;background:var(--g2);border:1px solid var(--g3);border-radius:12px;padding:11px 14px;color:var(--fg);font:inherit;font-size:15px;margin:10px 0 6px;outline:none}
 .vars{max-height:300px;overflow-y:auto;border-radius:12px}
-.v{display:flex;gap:10px;align-items:baseline;padding:11px 8px;border-bottom:1px solid var(--g2);width:100%;text-align:start}
+.v{display:flex;gap:10px;align-items:center;padding:11px 8px;border-bottom:1px solid var(--g2);width:100%;text-align:start}
 .v.on{background:var(--g2)}
 .v .c{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--fg);flex:none;font-weight:600;direction:ltr}
 .v .d{font-size:13px;color:var(--g5);direction:ltr;text-align:start}
@@ -129,6 +129,9 @@ main{flex:1;overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch
 .sech .e{font-size:13px;color:var(--g5);direction:ltr;text-align:start}
 .ilist .v{padding:12px 6px}
 .ilist .v .c{color:var(--acc);font-size:17px}
+.rbox{width:44px;height:44px;border-radius:9px;background:var(--g2);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rbox img{width:100%;height:100%;object-fit:cover;display:block}
+.rbox.none{opacity:.35}
 .wait{font-size:14px;color:var(--g5);padding:6px 0}
 .wait button{margin-top:8px;border:1px solid var(--g3);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--fg)}
 .stat:empty{display:none}
@@ -166,7 +169,7 @@ const T={en:{
  browse:'Browse by section',browseS:'No scanner needed. Works on a weak connection.',
  install:'Download the app',back:'Back',one:'One item',multi:'Multi item',done:'Done',
  insT:'Add to Home Screen',ins1:'Tap the <b>Share</b> button in Safari',ins2:'Choose <b>Add to Home Screen</b>',ins3:'Tap <b>Add</b>',gotit:'Got it',
- code:'IMPA code',pick:'Pick the exact item below',noPick:'Pick item',tapCopy:'Tap to copy',copied:'Copied',
+ copyCode:'Copy code',back:'Back',code:'IMPA code',pick:'Pick the exact item below',noPick:'Pick item',tapCopy:'Tap to copy',copied:'Copied',
  search:'Filter items (name or code)',results:'Results',newScan:'Home',copyAll:'Copy all codes',items:n=>n+' items',
  limit:'Maximum 10 photos per session',camDenied:'Camera not available. Using your phone camera app instead.',
  scanning:'Matching…',noItems:'No items',notThis:'Not this? See others',sizes:'Sizes',pickSize:'Tap your size to see its code',narrow:'Narrow by section',noPhoto:'No photo yet',others:'Other matches',back2:'Back',nfTool:'This does not look like a ship-chandler item, so no code is shown. Try a photo of the tool itself.',similar:'Similar',by:'Best matches for your photo',
@@ -182,7 +185,7 @@ const T={en:{
  browse:'تصفح بالأقسام',browseS:'من غير ماسح. بيشتغل مع النت الضعيف.',
  install:'نزّل التطبيق',back:'رجوع',one:'صنف واحد',multi:'أكتر من صنف',done:'تم',
  insT:'أضف للشاشة الرئيسية',ins1:'اضغط زر <b>مشاركة</b> في سفاري',ins2:'اختار <b>إضافة إلى الشاشة الرئيسية</b>',ins3:'اضغط <b>إضافة</b>',gotit:'تم',
- code:'كود IMPA',pick:'اختار الصنف بالظبط من تحت',noPick:'اختار الصنف',tapCopy:'اضغط للنسخ',copied:'اتنسخ',
+ copyCode:'انسخ الكود',back:'رجوع',code:'كود IMPA',pick:'اختار الصنف بالظبط من تحت',noPick:'اختار الصنف',tapCopy:'اضغط للنسخ',copied:'اتنسخ',
  search:'فلتر الأصناف (اسم أو كود)',results:'النتائج',quota:'خلصت المسحات المجانية النهاردة. تصفّح بالأقسام أو ابحث، والمسح هيرجع بكرة.',newScan:'الرئيسية',copyAll:'انسخ كل الأكواد',items:n=>n+' صنف',
  limit:'الحد الأقصى 10 صور في الجلسة',camDenied:'الكاميرا مش متاحة. هنستخدم كاميرا الموبايل.',
  scanning:'بنطابق…',noItems:'مفيش أصناف',notThis:'مش ده؟ شوف غيره',sizes:'المقاسات',pickSize:'دوس على المقاس عشان يظهر كوده',narrow:'ضيّق بالقسم',noPhoto:'لسه مفيش صورة',others:'نتايج تانية',back2:'رجوع',nfTool:'ده مش شكله صنف من أدوات أو مستلزمات السفن، فمش هنعرض كود. جرّب صورة للعدة نفسها.',similar:'مشابه',by:'أقرب نتائج لصورتك',
@@ -424,7 +427,7 @@ function codeHTML(r){let it=r.item,guess=false;
  return '<span class="code" data-copy="'+esc(it.c)+'">'+esc(it.c)+'</span><div class="cdesc">'+esc(it.d)+'</div>'+(guess?'<div class="copied" style="color:'+(r.cands.nar?'#b8ff2c':'#ffd23c')+'">'+t(r.cands.nar?'guess':'guessW')+'</div>':'')+'<div class="copied">'+t('tapCopy')+'</div>'}
 let IMG=null;const IMGP='https://shipsbay.com/storage/';
 function prodImg(code,cls){return '<img class="'+cls+'" loading="lazy" src="'+(IMG&&IMG[code]?IMGP+IMG[code]:PAGES+'img/'+code+'.webp')+'" onerror="this.style.display='+"'none'"+';this.nextElementSibling.style.display='+"'flex'"+'"><span class="noph" style="display:none">'+t('noPhoto')+'</span>'}
-(async()=>{try{const r=await fetch('https://gist.githubusercontent.com/Cokfemo/bf7f5b9977ad1677576261ca917d3436/raw/imgmap.b64',{cache:'force-cache'});const b=(await r.text()).replace(/\s+/g,'');const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const out=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();IMG=JSON.parse(out);try{if(view==='results')render()}catch(e){}}catch(e){}})();
+(async()=>{try{const r=await fetch('https://gist.githubusercontent.com/Cokfemo/bf7f5b9977ad1677576261ca917d3436/raw/imgmap.b64',{cache:'force-cache'});const b=(await r.text()).replace(/\s+/g,'');const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const out=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();IMG=JSON.parse(out);try{if(view==='results')render();else if(view==='sec')renderSec();else if(view==='browse')renderBrowse();else if(view==='item')render()}catch(e){}}catch(e){}})();
 function othersHTML(r,i){
  let h='<div class="sum" style="margin-top:10px">'+t('others')+'</div>';
  r.cands.slice(0,3).forEach((c,k)=>{const its=itemsOf(c);const cc=its.length?its[0][0]:'';h+='<button class="alt" data-alt="'+i+','+k+'">'+(cc?prodImg(cc,'altimg'):'')+'<span class="altt" title="'+esc(c.name)+'">'+esc(shortLab(r.cands.slice(0,3).map(z=>z.name),c.name))+'</span></button>'});
@@ -449,8 +452,18 @@ function resHTML(r,i){
  h+='</div>';
  return h}
 function varsHTML(r){const c=r.cands[r.sel];if(!c)return '';const q=r.q.trim().toLowerCase();let its=itemsOf(c);if(q)its=its.filter(x=>x[0].includes(q)||x[1].toLowerCase().includes(q));
- return its.slice(0,300).map(x=>'<button class="v'+(r.item&&r.item.c===x[0]?' on':'')+'" data-pick="'+x[0]+'"><span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>').join('')||'<div class="sum">'+t('noItems')+'</div>'}
-function rowHTML(x){return '<button class="v" data-copy="'+x[0]+'"><span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>'}
+ return its.slice(0,300).map(x=>'<button class="v'+(r.item&&r.item.c===x[0]?' on':'')+'" data-pick="'+x[0]+'">'+rowThumb(x[0])+'<span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>').join('')||'<div class="sum">'+t('noItems')+'</div>'}
+let curItem=null,itemBack='sec';
+function findItem(code){for(let i=0;i<5;i++){const sh=SH[i];if(!sh)continue;for(const x of sh){if(String(x[0])===String(code))return x}}return [code,'','']}
+function variantsOf(code){let bid=null;for(let i=0;i<5&&bid===null;i++){const sh=SH[i];if(!sh)continue;for(const x of sh){if(String(x[0])===String(code)){bid=(x[4]==null?null:x[4]);break}}}if(bid===null)return [findItem(code)];const out=[];for(let i=0;i<5;i++){const sh=SH[i];if(!sh)continue;for(const x of sh){if(x[4]===bid)out.push(x)}}return out.length?out:[findItem(code)]}
+function openItem(code){const x=findItem(code);if(!x||!x[0])return;if(view!=='item')itemBack=view;curItem=x;view='item';render();$('#main').scrollTop=0}
+function itemHTML(x){const vs=variantsOf(x[0]);
+ let h='<div class="card"><div class="lead">'+prodImg(x[0],'leadimg')+'<div class="leadtxt"><div class="ldesc">'+esc(x[1])+'</div><div class="lcode" data-copy="'+esc(x[0])+'">'+esc(x[0])+'</div>'+(x[2]?'<div class="lunit">'+esc(x[2])+'</div>':'')+'</div></div>';
+ h+='<button class="copyall" data-copy="'+esc(x[0])+'">'+t('copyCode')+' '+esc(x[0])+'</button>';
+ if(vs.length>1){h+='<div class="sum">'+t('sizes')+' · '+t('pickSize')+'</div><div class="vth">';vs.slice(0,24).forEach(v=>{h+='<button class="vt'+(String(v[0])===String(x[0])?' on':'')+'" data-item="'+esc(v[0])+'">'+prodImg(v[0],'vtimg')+'<span title="'+esc(v[1])+'">'+esc(shortLab(vs.map(y=>y[1]),v[1]))+'</span></button>'});h+='</div>'}
+ return h+'</div>'}
+function rowThumb(code){const p=IMG&&IMG[code];if(!p)return '';return '<span class="rbox"><img loading="lazy" src="'+IMGP+p+'" onerror="this.parentNode.remove()"></span>'}
+function rowHTML(x){return '<button class="v" data-item="'+x[0]+'">'+rowThumb(x[0])+'<span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>'}
 function render(){
  const m=$('#main');
  if(view==='home'){
@@ -462,6 +475,8 @@ function render(){
   $('#bCam').onclick=openCam;$('#bUp').onclick=()=>$('#fileUp').click();$('#bBrowse').onclick=()=>go('browse');$('#bInst').onclick=doInstall;paintStat();return}
  if(view==='browse'){renderBrowse();return}
  if(view==='sec'){renderSec();return}
+ if(view==='item'&&curItem){m.innerHTML='<div class="topbar"><button class="back" id="bBack">‹ '+t('back')+'</button><div style="color:var(--g4);font-size:14px">'+t('code')+'</div></div>'+itemHTML(curItem);
+  $('#bBack').onclick=()=>{view=itemBack;render();$('#main').scrollTop=0};return}
  let h='<div class="topbar"><button class="back" id="bBack">‹ '+t('newScan')+'</button><div style="color:var(--g4);font-size:14px">'+t('results')+' · '+t('items',results.length)+'</div></div>';
  results.forEach((r,i)=>h+=resHTML(r,i));
  if(results.length>1&&results.some(r=>r.item))h+='<button class="copyall" id="bAll">'+t('copyAll')+'</button>';
@@ -507,6 +522,7 @@ $('#main').addEventListener('click',e=>{
  const ob=e.target.closest('[data-others]');if(ob){const r=results[+ob.dataset.others];r.showOthers=!r.showOthers;if(r.showOthers&&!secs)loadSecs();render();return}
  const al=e.target.closest('[data-alt]');if(al){const [ri,k]=al.dataset.alt.split(',').map(Number);const r=results[ri];r.sel=k;r.pick=null;r.item=null;r.showOthers=false;render();$('#main').scrollTop=0;return}
  const ns=e.target.closest('[data-nsec]');if(ns){const [ri,sc2]=ns.dataset.nsec.split(',');const r=results[ri];r.secF=(r.secF===sc2?null:sc2);r.cands=matchNames(r.names,r.desc,r.secF||null);r.sel=0;r.pick=null;r.item=null;render();return}
+ const itm=e.target.closest('[data-item]');if(itm){openItem(itm.dataset.item);return}
  const cp=e.target.closest('[data-copy]');if(cp&&cp.dataset.copy){copy(cp.dataset.copy);return}
  const zpg=e.target.closest('img[data-pg]');const zi=zpg?+zpg.dataset.pg:-1;const sel=e.target.closest('[data-sel]');if(sel){const [i,k]=sel.dataset.sel.split(',').map(Number);results[i].sel=k;results[i].item=null;const sc2=$('#main').scrollTop;render();$('#main').scrollTop=sc2;if(zi>=0)openLB(zi);return}
  const pk=e.target.closest('[data-pick]');if(pk){const card=pk.closest('[data-r]');const i=+card.dataset.r;const r=results[i];const c=r.cands[r.sel];const it=itemsOf(c).find(x=>x[0]===pk.dataset.pick);r.item={c:it[0],d:it[1]};
