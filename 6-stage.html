@@ -424,7 +424,7 @@ function codeHTML(r){let it=r.item,guess=false;
  return '<span class="code" data-copy="'+esc(it.c)+'">'+esc(it.c)+'</span><div class="cdesc">'+esc(it.d)+'</div>'+(guess?'<div class="copied" style="color:'+(r.cands.nar?'#b8ff2c':'#ffd23c')+'">'+t(r.cands.nar?'guess':'guessW')+'</div>':'')+'<div class="copied">'+t('tapCopy')+'</div>'}
 let IMG=null;const IMGP='https://shipsbay.com/storage/';
 function prodImg(code,cls){return '<img class="'+cls+'" loading="lazy" src="'+(IMG&&IMG[code]?IMGP+IMG[code]:PAGES+'img/'+code+'.webp')+'" onerror="this.style.display='+"'none'"+';this.nextElementSibling.style.display='+"'flex'"+'"><span class="noph" style="display:none">'+t('noPhoto')+'</span>'}
-fetch('imgmap.json',{cache:'force-cache'}).then(r=>r.json()).then(j=>{IMG=j;try{if(view==='results')render()}catch(e){}}).catch(()=>{});
+(async()=>{try{const r=await fetch('https://gist.githubusercontent.com/Cokfemo/bf7f5b9977ad1677576261ca917d3436/raw/imgmap.b64',{cache:'force-cache'});const b=(await r.text()).replace(/\s+/g,'');const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const out=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();IMG=JSON.parse(out);try{if(view==='results')render()}catch(e){}}catch(e){}})();
 function othersHTML(r,i){
  let h='<div class="sum" style="margin-top:10px">'+t('others')+'</div>';
  r.cands.slice(0,3).forEach((c,k)=>{const its=itemsOf(c);const cc=its.length?its[0][0]:'';h+='<button class="alt" data-alt="'+i+','+k+'">'+(cc?prodImg(cc,'altimg'):'')+'<span class="altt" title="'+esc(c.name)+'">'+esc(shortLab(r.cands.slice(0,3).map(z=>z.name),c.name))+'</span></button>'});
