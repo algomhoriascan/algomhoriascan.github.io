@@ -327,6 +327,7 @@ async function askServer(cv){
 function buildAll(){if(ALL)return;ALL=[];for(let i=0;i<5;i++)for(const x of SH[i])ALL.push(x);BYB=BASES.map(()=>[]);ALL.forEach((x,k)=>{if(x[4]>=0)BYB[x[4]].push(k)})}
 
 const itemsOf=c=>BYB[c.id].map(k=>ALL[k]).sort((a,b)=>EXO.test(a[1])-EXO.test(b[1]));
+function shortLab(names,name){try{if(!names||names.length<2)return name;let p=names[0]||'';for(const s of names){let k=0;while(k<p.length&&k<s.length&&p[k]===s[k])k++;p=p.slice(0,k)}if(p.length){const sp=p.lastIndexOf(' ');if(sp>0)p=p.slice(0,sp+1)}let r=String(name).slice(p.length).trim();if(r.length<2)r=String(name);return r}catch(e){return name}}
 function thumbOf(c){const cnt={};for(const k of BYB[c.id]){const p=ALL[k][3];if(p>=0)cnt[p]=(cnt[p]||0)+1}const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];return e?+e[0]:-1}
 async function hydrate(){for(const im of document.querySelectorAll('img[data-th]')){const idx=+im.dataset.th;im.removeAttribute('data-th');if(idx<0||!TH){im.style.visibility='hidden';continue}
  if(!THC[idx]){const [c,o,l]=TH.ix[idx];const nm='t'+String(c).padStart(2,'0')+'.bin';
@@ -421,10 +422,12 @@ function codeHTML(r){let it=r.item,guess=false;
  if(!it&&r.cands&&r.cands.length&&ALL){const its=itemsOf(r.cands[r.sel]);if(its.length){it={c:its[0][0],d:its[0][1]};guess=true}}
  if(!it)return '<span class="code empty">'+t('noPick')+'</span>';
  return '<span class="code" data-copy="'+esc(it.c)+'">'+esc(it.c)+'</span><div class="cdesc">'+esc(it.d)+'</div>'+(guess?'<div class="copied" style="color:'+(r.cands.nar?'#b8ff2c':'#ffd23c')+'">'+t(r.cands.nar?'guess':'guessW')+'</div>':'')+'<div class="copied">'+t('tapCopy')+'</div>'}
-function prodImg(code,cls){return '<img class="'+cls+'" loading="lazy" src="'+PAGES+'img/'+code+'.webp" onerror="this.style.display='+"'none'"+';this.nextElementSibling.style.display='+"'flex'"+'"><span class="noph" style="display:none">'+t('noPhoto')+'</span>'}
+let IMG=null;const IMGP='https://shipsbay.com/storage/';
+function prodImg(code,cls){return '<img class="'+cls+'" loading="lazy" src="'+(IMG&&IMG[code]?IMGP+IMG[code]:PAGES+'img/'+code+'.webp')+'" onerror="this.style.display='+"'none'"+';this.nextElementSibling.style.display='+"'flex'"+'"><span class="noph" style="display:none">'+t('noPhoto')+'</span>'}
+(async()=>{try{const r=await fetch('https://gist.githubusercontent.com/Cokfemo/bf7f5b9977ad1677576261ca917d3436/raw/imgmap.b64',{cache:'force-cache'});const b=(await r.text()).replace(/\s+/g,'');const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const out=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();IMG=JSON.parse(out);try{if(view==='results')render()}catch(e){}}catch(e){}})();
 function othersHTML(r,i){
  let h='<div class="sum" style="margin-top:10px">'+t('others')+'</div>';
- r.cands.slice(0,3).forEach((c,k)=>{const its=itemsOf(c);const cc=its.length?its[0][0]:'';h+='<button class="alt" data-alt="'+i+','+k+'">'+(cc?prodImg(cc,'altimg'):'')+'<span class="altt">'+esc(c.name)+'</span></button>'});
+ r.cands.slice(0,3).forEach((c,k)=>{const its=itemsOf(c);const cc=its.length?its[0][0]:'';h+='<button class="alt" data-alt="'+i+','+k+'">'+(cc?prodImg(cc,'altimg'):'')+'<span class="altt" title="'+esc(c.name)+'">'+esc(shortLab(r.cands.slice(0,3).map(z=>z.name),c.name))+'</span></button>'});
  if(secs&&secs.length){h+='<div class="sum">'+t('narrow')+'</div><div class="secchips">';secs.filter(x=>x.n>0).forEach(x=>{h+='<button class="secchip'+(r.secF===x.s?' on':'')+'" data-nsec="'+i+','+x.s+'">'+x.s+' · '+esc((x.ex||[]).slice(0,2).join(', '))+'</button>'});h+='</div>'}
  return h}
 function resHTML(r,i){
@@ -440,7 +443,7 @@ function resHTML(r,i){
  const it=r.item?[r.item.c,r.item.d]:(its.length?its[0]:null);
  if(!it){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
  h+='<div class="lead">'+prodImg(it[0],'leadimg')+'<div class="leadtxt"><div class="ldesc">'+esc(it[1])+'</div><div class="lcode" data-copy="'+esc(it[0])+'">'+esc(it[0])+'</div>'+(its.length&&its[0][2]?'<div class="lunit">'+esc(r.item?(itemsOf(c).find(x=>x[0]===it[0])||[])[2]||'':its[0][2])+'</div>':'')+'</div></div>';
- if(its.length>1){h+='<div class="sum">'+t('sizes')+' · '+t('pickSize')+'</div><div class="vth">';its.slice(0,24).forEach(x=>{h+='<button class="vt'+(it[0]===x[0]?' on':'')+'" data-var="'+i+','+x[0]+'">'+prodImg(x[0],'vtimg')+'<span>'+esc(x[1])+'</span></button>'});h+='</div>'}
+ if(its.length>1){h+='<div class="sum">'+t('sizes')+' · '+t('pickSize')+'</div><div class="vth">';its.slice(0,24).forEach(x=>{h+='<button class="vt'+(it[0]===x[0]?' on':'')+'" data-var="'+i+','+x[0]+'">'+prodImg(x[0],'vtimg')+'<span title="'+esc(x[1])+'">'+esc(shortLab(its.map(y=>y[1]),x[1]))+'</span></button>'});h+='</div>'}
  h+='<button class="notthis" data-others="'+i+'">'+t('notThis')+'</button>';
  if(r.showOthers)h+=othersHTML(r,i);
  h+='</div>';
